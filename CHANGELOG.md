@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- **Fix: the fee for reference scripts on Vector mainnet.** Ogmios 7 and Dingo name the size limit for reference scripts `maxReferenceScriptsSizePerTransaction`. Ogmios 6 names it `maxReferenceScriptsSize`. The SDK read only the old name. With the new name, a transaction got no fee for its reference scripts, so its fee was less than the minimum of the ledger. This affects the builders of `vector_agent.identity` and `vector_agent.governance` on Vector mainnet since 2026-12-22, when the public Ogmios endpoint moved to Dingo. The SDK now reads both names.
+
 ## 0.2.0
 
 This release also contains the unreleased 0.1.11 changes.
