@@ -281,8 +281,9 @@ class VectorChainContext(ChainContext):
         max_block_ex = raw.get("maxExecutionUnitsPerBlock", {})
         version = raw.get("version", {})
 
-        # Reference scripts fields (optional, may not exist on older protocol versions)
-        max_ref_scripts_raw = raw.get("maxReferenceScriptsSize")
+        # Reference scripts fields (optional, may not exist on older protocol versions).
+        # Ogmios 7 and Dingo give the limit another name than Ogmios 6.
+        max_ref_scripts_raw = raw.get("maxReferenceScriptsSizePerTransaction", raw.get("maxReferenceScriptsSize"))
         max_ref_scripts = None
         if max_ref_scripts_raw is not None:
             if isinstance(max_ref_scripts_raw, dict) and "bytes" in max_ref_scripts_raw:

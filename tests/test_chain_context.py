@@ -1,6 +1,10 @@
 """Tests for the VectorChainContext Ogmios mapping."""
 
 from fractions import Fraction
+from types import SimpleNamespace
+
+import pytest
+from pycardano.utils import tiered_reference_script_fee
 
 from vector_agent.chain.context import VectorChainContext, _convert_cost_models, _fraction
 
@@ -42,6 +46,19 @@ def test_protocol_params_mapping(sample_ogmios_protocol_params):
     assert pp.max_tx_ex_steps == 10000000000
     assert "PlutusV1" in pp.cost_models
     assert "PlutusV2" in pp.cost_models
+
+
+@pytest.mark.parametrize("name", ["maxReferenceScriptsSize", "maxReferenceScriptsSizePerTransaction"])
+def test_reference_script_limit_name(sample_ogmios_protocol_params, name):
+    """Without the limit, pycardano takes no fee for reference scripts, and the ledger refuses the transaction."""
+    raw = {
+        **sample_ogmios_protocol_params,
+        name: {"bytes": 204800},
+        "minFeeReferenceScripts": {"base": 15, "range": 25600, "multiplier": 1.2},
+    }
+    pp = VectorChainContext._build_protocol_params(raw)
+    assert pp.maximum_reference_scripts_size == {"bytes": 204800}
+    assert tiered_reference_script_fee(SimpleNamespace(protocol_param=pp), 5000) == 75000
 
 
 def test_genesis_params_mapping(sample_ogmios_genesis):
